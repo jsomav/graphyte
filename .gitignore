@@ -1,0 +1,13 @@
+# Written by `make all`: downloaded at install time, not shipped.
+graphyte/utils/plantuml.jar
+
+# setuptools build output
+build/
+dist/
+*.egg-info/
+
+__pycache__/
+*.py[cod]
+
+.pytest_cache/
+.coverage

@@ -27,12 +27,11 @@ setup(
     packages=find_packages('.'),
     install_requires=[
         'atlassian-python-api',
-        'xlrd',
+        'xlrd<2.0',  # 2.x dropped .xlsx support, which auth_params needs
         'openpyxl',
         'pandas',
         'requests',
-        'pyang',
-        'pytest-runner'
+        'pyang'
     ],
     tests_require=[
         'pylint',

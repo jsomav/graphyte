@@ -1,31 +1,30 @@
-### 1. Get Linux
-FROM centos/python-36-centos7
+### Build:  docker build -t graphyte:latest .
+### Run:    docker run --rm -v /path/to/model-root:/inputs graphyte:latest -d /inputs
+FROM python:3.11-slim
 
-USER root
+ARG PLANTUML_VERSION=1.2024.7
 
-### 2. Get Java via the package manager
-RUN yum install -y epel-release && \
-    yum update -y && \
-    yum install -y \
-    java-1.8.0-openjdk \
-    make \
-    git \
-    gcc \
-    libc-dev \
-    libxml2-dev \
-    libxslt-dev \
-    graphviz \
-    ttf-dejavu && \
-    yum upgrade -y python-setuptools
+### Java for PlantUML, Graphviz for its layout engine, DejaVu for its fonts.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      default-jre-headless \
+      graphviz \
+      fonts-dejavu \
+      curl \
+      ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 
+WORKDIR /usr/local/graphyte
+COPY . .
 
-#### 4. SET JAVA_HOME environment variable
-ENV JAVA_HOME="/usr/lib/jvm/java-1.8-openjdk"
+### The xlrd<2.0 pin in setup.py is what keeps .xlsx parameter sheets
+### readable; 2.x dropped .xlsx support entirely.
+RUN pip install --no-cache-dir .
 
+RUN curl -fsSL -o graphyte/utils/plantuml.jar \
+      "https://github.com/plantuml/plantuml/releases/download/v${PLANTUML_VERSION}/plantuml-${PLANTUML_VERSION}.jar"
 
-
-#### 6. Install Graphyte
-RUN cd /usr/local \
-&& git clone https://github.com/CiscoDevNet/graphyte.git \
-&& cd graphyte \
-&& make all
+### graphyte.py resolves utils/ and utils/plantuml.jar relative to the
+### working directory, so it has to be run from its own directory.
+WORKDIR /usr/local/graphyte/graphyte
+ENTRYPOINT ["python", "graphyte.py"]
+CMD ["-d", "/inputs"]
